@@ -716,7 +716,7 @@ Every module the site runs gets the same value.
 
 \begin{plaintable}{tab:service-token-modules}{How each module is given the service token}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}{\thead{Module} & \thead{Reads it from}}
 Survey, Admin, FHHS & The environment variable \opt{ELICIT_SERVICE_TOKEN}, which supplies the
-setting \opt{elicit.service.token} (Tables~\ref{tab:survey}, \ref{tab:admin}
+setting \opt{elicit.service.token} (Tables~\ref{tab:survey-token}, \ref{tab:admin-token}
 and~\ref{tab:fhhs}). \\
 \addlinespace
 Pedigree & The environment variable \opt{ELICIT_SERVICE_TOKEN}. It is the only setting Pedigree
@@ -1090,7 +1090,7 @@ Instances of the same module must agree on their datasource, their brand path an
 translations: mount the same directories and set the same \opt{i18n.offered.locales} on each.
 Instances of Survey that disagreed, behind one load balancer, would offer a different set of
 languages depending on which one answered. Keep the proxy-forwarding settings on
-(Table~\ref{tab:quarkus-http}), or sign-in redirects are built with the container's address
+(Tables~\ref{tab:survey-http} and~\ref{tab:admin-http}), or sign-in redirects are built with the container's address
 instead of the site's. They are safe when only the proxy reaches the instances and the proxy
 replaces any forwarding header a client sent (Section~\ref{sec:security-exposure}). Survey
 and Admin honor them only from the addresses in \opt{ELICIT_TRUSTED_PROXIES}: when the load
@@ -1387,7 +1387,7 @@ Spanish (\val{es-419}) and Arabic (\val{ar}) for Survey, Admin and the authoring
 compose file mounts it.
 
 An application offers English plus whatever is mounted for it, narrowed by
-\opt{i18n.offered.locales} where that is set (Table~\ref{tab:common}). The language selector
+\opt{i18n.offered.locales} where that is set (Tables~\ref{tab:survey-brand} and~\ref{tab:admin-brand}). The language selector
 appears in the header only when more than one language is offered, so a site that mounts
 nothing never shows it.
 
@@ -1502,7 +1502,7 @@ before:
   \item The image's own manifest, \file{META-INF/i18n/i18n-config.json}.
   \item \file{i18n-config.json} at the root of the translations directory.
   \item A property for one tag on one application: \optlit{i18n.direction.<tag>} or
-        \optlit{i18n.font-scale.<tag>} (Table~\ref{tab:common}).
+        \optlit{i18n.font-scale.<tag>} (Tables~\ref{tab:survey-brand} and~\ref{tab:admin-brand}).
 \end{enumerate}
 Both manifests declare \val{ar} right-to-left at a \opt{fontScale} of \val{1.15}:
 
@@ -2320,7 +2320,7 @@ proxy serves should not reach them at all, and two locks are better than one.
 \subsubsection*{Only the proxy reaches the applications}
 
 Survey and Admin trust the forwarding headers a proxy sets, so that sign-in redirects and links
-carry the site's public address (Table~\ref{tab:quarkus-http}). That trust is safe only when
+carry the site's public address (Tables~\ref{tab:survey-http} and~\ref{tab:admin-http}). That trust is safe only when
 the proxy is the one sending them. Let nothing but the proxy reach an application's port, and
 have the proxy replace any \val{Forwarded} and \val{X-Forwarded-*} header
 a client sent rather than pass it on.
@@ -2352,12 +2352,12 @@ reverse proxy to terminate TLS.
         (\opt{quarkus.oidc.auth-server-url}).
   \item \textbf{Outbound certificates are verified.} Leave \opt{quarkus.tls.trust-all} at
         \val{false}. A service signed by a private authority is trusted by adding the authority,
-        never by turning verification off (Table~\ref{tab:quarkus-http} and the note below it).
+        never by turning verification off (Table~\ref{tab:survey-http} and the note below it).
   \item \textbf{Mail is sent over TLS.} Set \opt{quarkus.mailer.tls} to \val{true} unless the
         relay is on the same private network. Invitations carry access codes.
   \item \textbf{The database connection is encrypted} when the database is on another host:
         add \val{sslmode=verify-full} to the parameters of both connection URLs
-        (Table~\ref{tab:quarkus-db}).
+        (Tables~\ref{tab:survey-db} and~\ref{tab:admin-db}).
   \item \textbf{A report service may be called over \val{http} only inside the private
         network.} A post-survey action that leaves the site uses \val{https}, and one that
         sends the External ID is refused at anything else (Section~\ref{sec:psa}).
@@ -2570,7 +2570,7 @@ Three things reach a site from outside it and are then shown to people or acted 
         the path of \opt{/login/} requests out of it, or restrict who reads it and keep it only
         as long as your policy needs.
   \item[Application logs] can name respondents and subjects. Leave the log levels as shipped
-        on a site (Table~\ref{tab:quarkus-obs}), and treat the logs, and wherever they are
+        on a site (Tables~\ref{tab:survey-obs} and~\ref{tab:admin-obs}), and treat the logs, and wherever they are
         shipped to, as holding personal data.
   \item[Traces] go to the collector at \opt{quarkus.otel.exporter.otlp.endpoint} and carry
         request addresses too. Send them to a collector your site protects. The bundled
@@ -2951,8 +2951,11 @@ set, and how a setting reaches an application.}
 \label{sec:config}
 
 This appendix lists every setting Survey and Admin define and every Quarkus setting their
-images set. FHHS's own settings are with its installation, in Table~\ref{tab:fhhs}; it shares
-the datasource and observability settings below.
+images set. The two applications are deployed and configured separately, so each has its own
+tables, grouped by topic; a setting both read is listed under each, with that application's
+default, and must be set in each deployment. FHHS's own settings are with its installation, in
+Table~\ref{tab:fhhs}; it shares Survey's database and observability settings
+(Tables~\ref{tab:survey-db} and~\ref{tab:survey-obs}).
 
 \subsection{How configuration reaches an application}
 
@@ -3014,47 +3017,12 @@ The \textbf{Change} column says what the setting is to you:
         file, and changing it changes how the application works.
 \end{description}
 
-\subsection{Settings common to Survey and Admin}
-
-\begin{settings}{tab:common}{Settings Survey and Admin both read}
-\opt{brand.file.system.path} & \val{/brand} & \chgmay & The mounted brand directory. The
-compose file's commented brand mount uses \val{/opt/brand}. See Chapter~\ref{sec:brand}. \\
-\opt{brand.local.path} & \val{brand} & \chgkeep & A brand directory beside the running
-application, searched between the mount and the embedded default. \\
-\opt{i18n.file.system.path} & \val{/i18n} & \chgmay & The mounted translations directory. Each
-application reads its own sub-directory of it (\opt{i18n.app.name}). The compose file's commented
-translations mount puts \file{elicit-i18n/} at \val{/opt/i18n}. A directory that does not exist is
-logged and the application offers English only. See Chapter~\ref{sec:i18n}. \\
-\opt{i18n.app.name} & per app & \chgkeep & This application's sub-directory of the translations
-directory: \val{survey} or \val{admin}. Must be a plain directory name. \\
-\opt{i18n.offered.locales} & --- & \chgmay & The languages this application offers, when it
-should offer fewer than are mounted: a comma-separated list of tags. Unset offers every mounted
-language. English is always offered. A listed tag with no mounted file is logged and not
-offered, so this cannot add a language. A language left out is hidden from the selector, a
-\opt{?lang=} naming it is refused, and survey content is not served in it either, because
-content is only offered in a language the site also offers for the chrome. See
-Chapter~\ref{sec:i18n}. \\
-\optlit{i18n.direction.<tag>} & --- & \chgmay & Overrides both manifests (the image's
-\file{META-INF/i18n/i18n-config.json} and the \file{i18n-config.json} at the root of the
-translations directory) for one language tag: \val{rtl} or \val{ltr}. Both manifests declare
-\val{ar} right-to-left; every other language is inferred from its tag. Any other value is logged
-and ignored. See Section~\ref{sec:direction}. \\
-\optlit{i18n.font-scale.<tag>} & --- & \chgmay & Overrides both manifests' \val{fontScale} for
-one tag, multiplying the root font size on pages shown in that language. Both manifests scale
-\val{ar} to \val{1.15}; every other language is \val{1.0}. Must be a number from \val{0.75} to
-\val{2.0}; a value outside that range is logged and dropped rather than clamped. See
-Section~\ref{sec:direction}. \\
-\opt{i18n.pseudo-locale.enabled} & \val{false} & \chgkeep & Renders every text as a marker.
-A test aid; never enable it on a site. \\
-\opt{quarkus.application.name} & per app & \chgkeep & The name this instance reports in
-metrics and traces. \\
-\opt{build.timestamp} & build & \chgkeep & Stamped by the build and shown on the
-\ui{System} overview. \\
-\end{settings}
+A setting whose name starts with \val{quarkus.} is not an Elicit setting, but the images set
+it, so your site is overriding a value rather than a blank when it changes one.
 
 \subsection{Survey}
 
-\begin{settings}{tab:survey}{Survey: Elicit settings}
+\begin{settings}{tab:survey}{Survey: surveys, reporting and startup}
 \opt{accessCode.autoRegister} & \val{false} & \chgmay & Accept \emph{any} access code of 5 to 12
 characters rather than only one the console issued, creating a respondent with no subject
 (Section~\ref{sec:security-access-codes}). Set \val{true} for a survey anyone may take; the
@@ -3067,19 +3035,6 @@ on. \\
 /api/etl/schema/<key>} may drop a survey's reporting schema. Leave it \val{false} at a site:
 the next build would regenerate the schema with new surrogate ids, which breaks any extract
 keyed on them. Only a database that holds no reporting anyone depends on turns it on. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token: the secret every module
-presents when it calls another, and that Survey requires on \opt{/api}
-(Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
-Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services and
-post-survey actions Survey may send the service token to: a comma-separated list such as
-\val{http://fhhs.internal:8080}. Unset, Survey sends the token to none
-(Section~\ref{sec:service-token-origins}). Environment:
-\opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
-\opt{elicit.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
-diagnostics report is written to the log. \\
-\opt{elicit.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
-report is written. \\
 \opt{elicit.content.translations-ttl} & \val{PT5M} & \chgmay & How long a survey's content
 translations are held in memory before being reloaded, as an ISO-8601 duration. A translation
 published through \emph{Apply Survey Definition} reaches respondents within this window without
@@ -3094,58 +3049,30 @@ action whose call failed is called again on a schedule. See Section~\ref{sec:psa
 runs, as a duration (\val{15m}, \val{1h}). \\
 \opt{elicit.post-survey-action.retry.max-attempts} & \val{24} & \chgmay & How many attempts a
 delivery gets, the first call included, before Survey stops retrying it. \\
+\opt{elicit.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
+diagnostics report is written to the log. \\
+\opt{elicit.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
+report is written. \\
+\opt{build.timestamp} & build & \chgkeep & Stamped into the image by the build. \\
 \end{settings}
 
 A post-survey action's credential is set per action, under a name that holds the action's key:
 \optlit{elicit.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
 secret and has no default.
 
-\subsection{Admin}
-
-\begin{settings}{tab:admin}{Admin: Elicit settings}
-\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
-\val{survey.user_roles} and shows the role-assignment section of the user editor. It does not
-disable OIDC. Environment: \opt{ELICIT_AUTHORIZATION}. \\
-\opt{elicit.survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
-reporting-schema rebuild after a definition is applied and for the respondent reports Admin
-prints. The default is the compose service
-name. Admin sends the service token to this address. Environment: \opt{ELICIT_SURVEY_URL}. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token, which Admin presents to
-Survey and to report services at a trusted origin (Chapter~\ref{sec:service-token}). At least
-32 characters; no value is shipped. A secret. Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services Admin
-may send the service token to, besides Survey's: a comma-separated list such as
-\val{http://fhhs.internal:8080}. Unset, Admin sends the token to Survey only
+\begin{settings}{tab:survey-token}{Survey: the service token}
+\opt{elicit.service.token} & --- & \chgset & The site's service token: the secret every module
+presents when it calls another, and that Survey requires on \opt{/api}
+(Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
+Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
+\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services and
+post-survey actions Survey may send the service token to: a comma-separated list such as
+\val{http://fhhs.internal:8080}. Unset, Survey sends the token to none
 (Section~\ref{sec:service-token-origins}). Environment:
 \opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
-\opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to make that call at
-all. Environment: \opt{ELICIT_SURVEY_ETL_BUILD_ENABLED}. \\
-\opt{elicit.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
-send may take before it is abandoned. \\
-\opt{elicit.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
-CSV and PDF, a count from 1 to one below this value is shown as ``< \textit{k}'' (\textit{k} being this value) and the rates built on it
-are withheld, so that a narrow filter cannot single out a respondent. \val{1} turns suppression
-off. Environment: \opt{ELICIT_PARTICIPATION_SMALL_CELL}. \\
-\opt{elicit.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
-exports, a respondent in progress who has not opened a page or saved an answer for this many days
-is counted as stalled. Environment: \opt{ELICIT_PARTICIPATION_STALLED_DAYS}. \\
-\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
-unmasked on the diagnostics screen, in development mode only: a released image ignores it, and
-\ui{System} says so when it is set. This concerns identity tokens, not respondent access
-codes. \\
-\opt{admin.manual.resource} & \val{manual/elicit-admin-manual.pdf} & \chgkeep & Where the
-administrator's manual sits on the classpath. A build carrying no manual simply does not
-offer it. \\
-\opt{quarkus.mailer.mock} & --- & \chgkeep & When true, messages are logged instead of sent.
-Set by Quarkus itself in the development and test profiles; never set it on a site. \\
 \end{settings}
 
-\subsection{The Quarkus settings the images set}
-
-These are not Elicit settings, but the images set them, so your site is overriding a value
-rather than a blank when it changes one.
-
-\begin{settings}{tab:quarkus-db}{Datasources: Survey, Admin and FHHS}
+\begin{settings}{tab:survey-db}{Survey: database}
 \opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & Elicit runs on PostgreSQL
 only. \\
 \opt{quarkus.datasource.db-version} & \val{17} & \chgkeep & The version the schema and the
@@ -3153,15 +3080,15 @@ migrations are written against. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} plus the
 parameters below & \chgset & The application connection. The host names the compose
 service. \\
-\opt{quarkus.datasource.username} & per app & \chgset & \val{survey_user} for Survey and
-FHHS, \val{surveyadmin_user} for Admin. \\
+\opt{quarkus.datasource.username} & \val{survey_user} & \chgset & The role Survey connects
+as. FHHS connects as the same role. \\
 \opt{quarkus.datasource.password} & none & \chgset & No value is shipped. Environment:
 \opt{ELICIT_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
 \opt{quarkus.datasource.jdbc.min-size} & \val{5} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.max-size} & \val{20} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.leak-detection-interval} & \val{10m} & \chgmay & \\
 \opt{quarkus.datasource.owner.jdbc.url} & as above & \chgset & The migrating connection, as
-which every module's Flyway migrations run. \\
+which Survey's Flyway migrations run. \\
 \opt{quarkus.datasource.owner.username} & \val{elicit_owner} & \chgkeep & The schema owner. \\
 \opt{quarkus.datasource.owner.password} & none & \chgset & No value is shipped.
 Environment: \opt{ELICIT_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
@@ -3183,7 +3110,179 @@ certificate (Section~\ref{sec:security-transport}):
 &sslmode=verify-full&sslrootcert=<path to the CA certificate>
 \end{elicitfile}
 
-\begin{settings}{tab:quarkus-oidc}{Identity: Admin only}
+\begin{settings}{tab:survey-http}{Survey: HTTP and proxying}
+\opt{quarkus.http.port} & \val{8080} & \chgkeep & Inside the container. Publish a different
+host port instead. \\
+\opt{quarkus.http.proxy.proxy-address-forwarding} & \val{true} & \chgkeep & Required behind a
+reverse proxy or load balancer so that redirect URIs are built with the external address. Safe
+when only the proxy reaches the application's port
+(Section~\ref{sec:security-exposure}). \\
+\opt{quarkus.http.proxy.allow-x-forwarded} & \val{true} & \chgkeep & Honors the
+\val{X-Forwarded-*} headers. Have the proxy set them itself and discard any a client
+sent. \\
+\opt{quarkus.http.proxy.trusted-proxies} & loopback and the private ranges & \chgset & The
+addresses whose forwarding headers Survey honors; from any other address they are
+ignored. The default is \val{127.0.0.1}, \val{::1}, \val{10.0.0.0/8}, \val{172.16.0.0/12},
+\val{192.168.0.0/16} and \val{fc00::/7}. Narrow it to your reverse proxy's address or
+network, comma-separated. Environment: \opt{ELICIT_TRUSTED_PROXIES}. \\
+\opt{quarkus.http.cors.origins} & \val{http://localhost:8080} & \chgmay & Survey is served
+same-origin to its own interface, so a site normally needs nothing here. Environment:
+\opt{CORS_ORIGINS}. \\
+\opt{quarkus.tls.trust-all} & \val{false} & \chgkeep & Survey verifies the certificate of
+every service it calls over TLS. See the note below. \\
+\end{settings}
+
+\begin{elicitnote}[Services signed by a private certificate authority]
+Survey and Admin verify every outbound TLS connection (to the identity provider, the mail
+relay, report services and each other) against the Java runtime's trust store. Releases before 3.0.0
+shipped \opt{quarkus.tls.trust-all}\val{=true}, which turned that verification off; a site
+that carried the setting forward should remove it. A service whose certificate is issued by a
+private authority is trusted by adding that authority, for example
+\opt{quarkus.tls.trust-store.pem.certs} naming its PEM file, not by turning verification off.
+\end{elicitnote}
+
+\begin{settings}{tab:survey-brand}{Survey: brand and translations}
+\opt{brand.file.system.path} & \val{/brand} & \chgmay & The mounted brand directory. The
+compose file's commented brand mount uses \val{/opt/brand}. See Chapter~\ref{sec:brand}. \\
+\opt{brand.local.path} & \val{brand} & \chgkeep & A brand directory beside the running
+application, searched between the mount and the embedded default. \\
+\opt{i18n.file.system.path} & \val{/i18n} & \chgmay & The mounted translations directory. Each
+application reads its own sub-directory of it (\opt{i18n.app.name}). The compose file's commented
+translations mount puts \file{elicit-i18n/} at \val{/opt/i18n}. A directory that does not exist is
+logged and the application offers English only. See Chapter~\ref{sec:i18n}. \\
+\opt{i18n.app.name} & \val{survey} & \chgkeep & Survey's sub-directory of the translations
+directory. Must be a plain directory name. \\
+\opt{i18n.offered.locales} & --- & \chgmay & The languages this application offers, when it
+should offer fewer than are mounted: a comma-separated list of tags. Unset offers every mounted
+language. English is always offered. A listed tag with no mounted file is logged and not
+offered, so this cannot add a language. A language left out is hidden from the selector, a
+\opt{?lang=} naming it is refused, and survey content is not served in it either, because
+content is only offered in a language the site also offers for the chrome. See
+Chapter~\ref{sec:i18n}. \\
+\optlit{i18n.direction.<tag>} & --- & \chgmay & Overrides both manifests (the image's
+\file{META-INF/i18n/i18n-config.json} and the \file{i18n-config.json} at the root of the
+translations directory) for one language tag: \val{rtl} or \val{ltr}. Both manifests declare
+\val{ar} right-to-left; every other language is inferred from its tag. Any other value is logged
+and ignored. See Section~\ref{sec:direction}. \\
+\optlit{i18n.font-scale.<tag>} & --- & \chgmay & Overrides both manifests' \val{fontScale} for
+one tag, multiplying the root font size on pages shown in that language. Both manifests scale
+\val{ar} to \val{1.15}; every other language is \val{1.0}. Must be a number from \val{0.75} to
+\val{2.0}; a value outside that range is logged and dropped rather than clamped. See
+Section~\ref{sec:direction}. \\
+\opt{i18n.pseudo-locale.enabled} & \val{false} & \chgkeep & Renders every text as a marker.
+A test aid; never enable it on a site. \\
+\end{settings}
+
+\begin{settings}{tab:survey-flyway}{Survey: migrations}
+\opt{quarkus.flyway.owner.schemas} & \val{survey} & \chgkeep & \\
+\opt{quarkus.flyway.owner.migrate-at-start} & \val{false} & \chgkeep & Survey runs its
+migrations itself so that it can choose between the current schema and the upgrade track. \\
+\opt{quarkus.flyway.owner.baseline-on-migrate} & \val{true} & \chgkeep & \\
+\opt{quarkus.flyway.owner.validate-on-migrate} & \val{true} & \chgkeep & \\
+\opt{quarkus.flyway.owner.table} & \val{flyway_history} & \chgkeep & Survey's migration
+history. Each module keeps its own history in the shared schema. \\
+\opt{quarkus.flyway.owner.connect-retries} & \val{10} & \chgmay & How many times to retry a
+database that is not up yet. \\
+\opt{quarkus.flyway.owner.locations} & \val{db/migration} & \chgkeep & Which migration scripts
+to run. Survey reads this itself to choose between the current schema and the upgrade track;
+changing it points a release at scripts it was not built with. \\
+\opt{quarkus.flyway.owner.baseline-version} & \val{0} & \chgkeep & The version recorded when
+an existing database is brought under Flyway's control. \\
+\opt{quarkus.flyway.owner.baseline-description} & \val{Empty Database} & \chgkeep & The
+description recorded alongside it. \\
+\end{settings}
+
+\begin{settings}{tab:survey-obs}{Survey: health, metrics, traces and logs}
+\opt{quarkus.application.name} & \val{elicit-survey} & \chgkeep & The name this instance
+reports in metrics and traces. \\
+\opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
+\opt{/q/health/ready} and \opt{/q/health/live}, for your container platform's probes: have the
+reverse proxy refuse \opt{/q} and read them on the private network
+(Section~\ref{sec:security-observability}). \\
+\opt{quarkus.micrometer.export.prometheus.path} & \val{/q/metrics} & \chgkeep & For a
+scraper your site provides on the private network. \\
+\opt{quarkus.otel.enabled} & \val{true} & \chgmay & \\
+\opt{quarkus.otel.exporter.otlp.endpoint} & \val{http://localhost:4317} & \chgset & Your
+collector. The compose file sets \val{http://jaeger:4317}. \\
+\opt{quarkus.otel.traces.sampler} & \val{parentbased_always_on} & \chgmay & Samples every
+trace. On a busy site, \val{parentbased_traceidratio} with a ratio keeps a share of them. Traces
+carry request addresses, so send them only to a collector the site protects
+(Section~\ref{sec:security-observability}). \\
+\opt{quarkus.log.level} & \val{WARN} & \chgmay & Environment: \opt{LOG_LEVEL}. FHHS
+defaults to \val{INFO}. \\
+\opt{quarkus.http.access-log.enabled} & \val{true} & \chgmay & Survey's log leaves out
+invitation links and query strings, so it holds no access codes
+(Section~\ref{sec:security-observability}). \\
+\opt{quarkus.hibernate-orm.statistics} & \val{true} & \chgmay & Useful, and not free. \\
+\end{settings}
+
+\subsection{Admin}
+
+\begin{settings}{tab:admin}{Admin: the console}
+\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
+\val{survey.user_roles} and shows the role-assignment section of the user editor. It does not
+disable OIDC. Environment: \opt{ELICIT_AUTHORIZATION}. \\
+\opt{elicit.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
+CSV and PDF, a count from 1 to one below this value is shown as ``< \textit{k}'' (\textit{k} being this value) and the rates built on it
+are withheld, so that a narrow filter cannot single out a respondent. \val{1} turns suppression
+off. Environment: \opt{ELICIT_PARTICIPATION_SMALL_CELL}. \\
+\opt{elicit.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
+exports, a respondent in progress who has not opened a page or saved an answer for this many days
+is counted as stalled. Environment: \opt{ELICIT_PARTICIPATION_STALLED_DAYS}. \\
+\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
+unmasked on the diagnostics screen, in development mode only: a released image ignores it, and
+\ui{System} says so when it is set. This concerns identity tokens, not respondent access
+codes. \\
+\opt{admin.manual.resource} & \val{manual/elicit-admin-manual.pdf} & \chgkeep & Where the
+administrator's manual sits on the classpath. A build carrying no manual simply does not
+offer it. \\
+\opt{build.timestamp} & build & \chgkeep & Stamped by the build and shown on the
+\ui{System} overview. \\
+\end{settings}
+
+\begin{settings}{tab:admin-token}{Admin: Survey and the service token}
+\opt{elicit.survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
+reporting-schema rebuild after a definition is applied and for the respondent reports Admin
+prints. The default is the compose service
+name. Admin sends the service token to this address. Environment: \opt{ELICIT_SURVEY_URL}. \\
+\opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
+rebuild at all. Environment: \opt{ELICIT_SURVEY_ETL_BUILD_ENABLED}. \\
+\opt{elicit.service.token} & --- & \chgset & The site's service token, which Admin presents to
+Survey and to report services at a trusted origin (Chapter~\ref{sec:service-token}). At least
+32 characters; no value is shipped. A secret. Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
+\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services Admin
+may send the service token to, besides Survey's: a comma-separated list such as
+\val{http://fhhs.internal:8080}. Unset, Admin sends the token to Survey only
+(Section~\ref{sec:service-token-origins}). Environment:
+\opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
+\end{settings}
+
+\begin{settings}{tab:admin-db}{Admin: database}
+\opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & Elicit runs on PostgreSQL
+only. \\
+\opt{quarkus.datasource.db-version} & \val{17} & \chgkeep & The version the schema and the
+migrations are written against. \\
+\opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} plus the
+parameters given under Table~\ref{tab:survey-db} & \chgset & The application connection. The
+host names the compose service. \\
+\opt{quarkus.datasource.username} & \val{surveyadmin_user} & \chgset & The role Admin
+connects as. \\
+\opt{quarkus.datasource.password} & none & \chgset & No value is shipped. Environment:
+\opt{ELICIT_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+\opt{quarkus.datasource.jdbc.min-size} & \val{5} & \chgmay & \\
+\opt{quarkus.datasource.jdbc.max-size} & \val{20} & \chgmay & \\
+\opt{quarkus.datasource.jdbc.leak-detection-interval} & \val{10m} & \chgmay & \\
+\opt{quarkus.datasource.owner.jdbc.url} & as above & \chgset & The migrating connection, as
+which Admin's Flyway migrations run. \\
+\opt{quarkus.datasource.owner.username} & \val{elicit_owner} & \chgkeep & The schema owner. \\
+\opt{quarkus.datasource.owner.password} & none & \chgset & No value is shipped.
+Environment: \opt{ELICIT_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+\end{settings}
+
+Keep the connection parameters on both of Admin's URLs too; they are described under
+Table~\ref{tab:survey-db}.
+
+\begin{settings}{tab:admin-oidc}{Admin: identity}
 \opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/elicit/} &
 \chgset & Your provider's issuer address: \val{https} on a real site
 (Section~\ref{sec:security-transport}). It must resolve to the same provider from the
@@ -3197,7 +3296,22 @@ bearer tokens on one client. \\
 \opt{quarkus.oidc.logout.path} & \val{/logout} & \chgkeep & \\
 \end{settings}
 
-\begin{settings}{tab:quarkus-http}{HTTP, proxying and limits}
+\begin{settings}{tab:admin-mail}{Admin: mail}
+\opt{quarkus.mailer.host} & \val{localhost} & \chgset & Your SMTP relay. \\
+\opt{quarkus.mailer.port} & \val{25} & \chgset & \\
+\opt{quarkus.mailer.from} & --- & \chgset & The address invitations are sent from. \\
+\opt{quarkus.mailer.tls} & \val{false} & \chgset & \val{true} for a relay reached across a
+network the site does not control; invitations carry access codes
+(Section~\ref{sec:security-transport}). \val{false} suits the bundled mail catcher. \\
+\opt{quarkus.mailer.username} & --- & \chgmay & With
+\opt{quarkus.mailer.password} if your relay authenticates. \\
+\opt{elicit.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
+send may take before it is abandoned. \\
+\opt{quarkus.mailer.mock} & --- & \chgkeep & When true, messages are logged instead of sent.
+Set by Quarkus itself in the development and test profiles; never set it on a site. \\
+\end{settings}
+
+\begin{settings}{tab:admin-http}{Admin: HTTP, proxying and limits}
 \opt{quarkus.http.port} & \val{8080} & \chgkeep & Inside the container. Publish a different
 host port instead. \\
 \opt{quarkus.http.proxy.proxy-address-forwarding} & \val{true} & \chgkeep & Required behind a
@@ -3208,70 +3322,81 @@ when only the proxy reaches the application's port
 \val{X-Forwarded-*} headers. Have the proxy set them itself and discard any a client
 sent. \\
 \opt{quarkus.http.proxy.trusted-proxies} & loopback and the private ranges & \chgset & The
-addresses whose forwarding headers Survey and Admin honor; from any other address they are
+addresses whose forwarding headers Admin honors; from any other address they are
 ignored. The default is \val{127.0.0.1}, \val{::1}, \val{10.0.0.0/8}, \val{172.16.0.0/12},
 \val{192.168.0.0/16} and \val{fc00::/7}. Narrow it to your reverse proxy's address or
 network, comma-separated. Environment: \opt{ELICIT_TRUSTED_PROXIES}. \\
-\opt{quarkus.http.cors.origins} & empty & \chgmay & Admin lists allowed origins explicitly;
-Survey defaults to \val{http://localhost:8080}. Each application is served same-origin to
-its own interface, so a site normally needs nothing here. \\
-\opt{quarkus.http.limits.max-body-size} & \val{25M} & \chgmay & Admin only. Bounds a CSV or
+\opt{quarkus.http.cors.origins} & empty & \chgmay & Admin lists allowed origins explicitly. It
+is served same-origin to its own interface, so a site normally needs nothing here. Environment:
+\opt{CORS_ALLOWED_ORIGINS}. \\
+\opt{quarkus.tls.trust-all} & \val{false} & \chgkeep & Admin verifies the certificate of
+every service it calls over TLS. See the note under Table~\ref{tab:survey-http}. \\
+\opt{quarkus.http.limits.max-body-size} & \val{25M} & \chgmay & Bounds a CSV or
 definition-file upload. \\
-\opt{quarkus.tls.trust-all} & \val{false} & \chgkeep & Survey and Admin verify the
-certificate of every service they call over TLS. See the note below. \\
 \end{settings}
 
-\begin{elicitnote}[Services signed by a private certificate authority]
-Survey and Admin verify every outbound TLS connection (to the identity provider, the mail
-relay, report services and each other) against the Java runtime's trust store. Releases before 3.0.0
-shipped \opt{quarkus.tls.trust-all}\val{=true}, which turned that verification off; a site
-that carried the setting forward should remove it. A service whose certificate is issued by a
-private authority is trusted by adding that authority, for example
-\opt{quarkus.tls.trust-store.pem.certs} naming its PEM file, not by turning verification off.
-\end{elicitnote}
+\begin{settings}{tab:admin-brand}{Admin: brand and translations}
+\opt{brand.file.system.path} & \val{/brand} & \chgmay & The mounted brand directory. The
+compose file's commented brand mount uses \val{/opt/brand}. See Chapter~\ref{sec:brand}. \\
+\opt{brand.local.path} & \val{brand} & \chgkeep & A brand directory beside the running
+application, searched between the mount and the embedded default. \\
+\opt{i18n.file.system.path} & \val{/i18n} & \chgmay & The mounted translations directory. Each
+application reads its own sub-directory of it (\opt{i18n.app.name}). The compose file's commented
+translations mount puts \file{elicit-i18n/} at \val{/opt/i18n}. A directory that does not exist is
+logged and the application offers English only. See Chapter~\ref{sec:i18n}. \\
+\opt{i18n.app.name} & \val{admin} & \chgkeep & Admin's sub-directory of the translations
+directory. Must be a plain directory name. \\
+\opt{i18n.offered.locales} & --- & \chgmay & The languages this application offers, when it
+should offer fewer than are mounted: a comma-separated list of tags. Unset offers every mounted
+language. English is always offered. A listed tag with no mounted file is logged and not
+offered, so this cannot add a language. A language left out is hidden from the selector, a
+\opt{?lang=} naming it is refused, and survey content is not served in it either, because
+content is only offered in a language the site also offers for the chrome. See
+Chapter~\ref{sec:i18n}. \\
+\optlit{i18n.direction.<tag>} & --- & \chgmay & Overrides both manifests (the image's
+\file{META-INF/i18n/i18n-config.json} and the \file{i18n-config.json} at the root of the
+translations directory) for one language tag: \val{rtl} or \val{ltr}. Both manifests declare
+\val{ar} right-to-left; every other language is inferred from its tag. Any other value is logged
+and ignored. See Section~\ref{sec:direction}. \\
+\optlit{i18n.font-scale.<tag>} & --- & \chgmay & Overrides both manifests' \val{fontScale} for
+one tag, multiplying the root font size on pages shown in that language. Both manifests scale
+\val{ar} to \val{1.15}; every other language is \val{1.0}. Must be a number from \val{0.75} to
+\val{2.0}; a value outside that range is logged and dropped rather than clamped. See
+Section~\ref{sec:direction}. \\
+\opt{i18n.pseudo-locale.enabled} & \val{false} & \chgkeep & Renders every text as a marker.
+A test aid; never enable it on a site. \\
+\end{settings}
 
-\begin{settings}{tab:quarkus-flyway}{Migrations: Survey and Admin}
+\begin{settings}{tab:admin-flyway}{Admin: migrations}
 \opt{quarkus.flyway.owner.schemas} & \val{survey} & \chgkeep & \\
-\opt{quarkus.flyway.owner.migrate-at-start} & per app & \chgkeep & \val{true} on Admin.
-\val{false} on Survey, which runs its migrations itself so that it can choose between the
-current schema and the upgrade track. \\
+\opt{quarkus.flyway.owner.migrate-at-start} & \val{true} & \chgkeep & Admin's migrations
+run as it starts. \\
 \opt{quarkus.flyway.owner.baseline-on-migrate} & \val{true} & \chgkeep & \\
 \opt{quarkus.flyway.owner.validate-on-migrate} & \val{true} & \chgkeep & \\
-\opt{quarkus.flyway.owner.repair-at-start} & \val{true} & \chgkeep & Admin only. Rewrites the
-recorded checksums of two migrations that were edited after release, so existing databases
-start without a manual repair. \\
-\opt{quarkus.flyway.owner.table} & per app & \chgkeep & \val{flyway_history} for Survey,
-\val{flyway_admin_history} for Admin: each module keeps its own history in the shared
-schema. \\
+\opt{quarkus.flyway.owner.table} & \val{flyway_admin_history} & \chgkeep & Admin's migration
+history. Each module keeps its own history in the shared schema. \\
 \opt{quarkus.flyway.owner.connect-retries} & \val{10} & \chgmay & How many times to retry a
 database that is not up yet. \\
 \opt{quarkus.flyway.owner.locations} & \val{db/migration} & \chgkeep & Which migration scripts
-to run. Survey reads this itself to choose between the current schema and the upgrade track;
-changing it points a release at scripts it was not built with. \\
+to run. Changing it points a release at scripts it was not built with. \\
 \opt{quarkus.flyway.owner.baseline-version} & \val{0} & \chgkeep & The version recorded when
 an existing database is brought under Flyway's control. \\
 \opt{quarkus.flyway.owner.baseline-description} & \val{Empty Database} & \chgkeep & The
 description recorded alongside it. \\
+\opt{quarkus.flyway.owner.repair-at-start} & \val{true} & \chgkeep & Rewrites the
+recorded checksums of two migrations that were edited after release, so existing databases
+start without a manual repair. \\
 \end{settings}
 
-\begin{settings}{tab:quarkus-mail}{Mail: Admin only}
-\opt{quarkus.mailer.host} & \val{localhost} & \chgset & Your SMTP relay. \\
-\opt{quarkus.mailer.port} & \val{25} & \chgset & \\
-\opt{quarkus.mailer.from} & --- & \chgset & The address invitations are sent from. \\
-\opt{quarkus.mailer.tls} & \val{false} & \chgset & \val{true} for a relay reached across a
-network the site does not control; invitations carry access codes
-(Section~\ref{sec:security-transport}). \val{false} suits the bundled mail catcher. \\
-\opt{quarkus.mailer.username} & --- & \chgmay & With
-\opt{quarkus.mailer.password} if your relay authenticates. \\
-\end{settings}
-
-\begin{settings}{tab:quarkus-obs}{Health, metrics and traces}
+\begin{settings}{tab:admin-obs}{Admin: health, metrics, traces and logs}
+\opt{quarkus.application.name} & \val{elicit-admin} & \chgkeep & The name this instance
+reports in metrics and traces. \\
 \opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
-\opt{/q/health/ready} and \opt{/q/health/live}. On Admin they answer without a sign-in, for
+\opt{/q/health/ready} and \opt{/q/health/live}. They answer without a sign-in, for
 your container platform's probes: have the reverse proxy refuse \opt{/q} and read them on the
 private network (Section~\ref{sec:security-observability}). \\
 \opt{quarkus.micrometer.export.prometheus.path} & \val{/q/metrics} & \chgkeep & Answers
-without a sign-in on Admin too, for a scraper your site provides on the private network. \\
+without a sign-in, for a scraper your site provides on the private network. \\
 \opt{quarkus.otel.enabled} & \val{true} & \chgmay & \\
 \opt{quarkus.otel.exporter.otlp.endpoint} & \val{http://localhost:4317} & \chgset & Your
 collector. The compose file sets \val{http://jaeger:4317}. \\
@@ -3279,13 +3404,10 @@ collector. The compose file sets \val{http://jaeger:4317}. \\
 trace. On a busy site, \val{parentbased_traceidratio} with a ratio keeps a share of them. Traces
 carry request addresses, so send them only to a collector the site protects
 (Section~\ref{sec:security-observability}). \\
-\opt{quarkus.log.level} & \val{WARN} & \chgmay & Environment: \opt{LOG_LEVEL}. FHHS
-defaults to \val{INFO}. \\
-\opt{quarkus.log.category."com.elicitsoftware".level} & \val{INFO} & \chgmay & Admin only.
-Environment: \opt{ELICIT_LOG_LEVEL}. \\
-\opt{quarkus.http.access-log.enabled} & \val{true} & \chgmay & Survey's log leaves out
-invitation links and query strings, so it holds no access codes
-(Section~\ref{sec:security-observability}). \\
+\opt{quarkus.log.level} & \val{WARN} & \chgmay & Environment: \opt{LOG_LEVEL}. \\
+\opt{quarkus.log.category."com.elicitsoftware".level} & \val{INFO} & \chgmay & Environment: \opt{ELICIT_LOG_LEVEL}. \\
+\opt{quarkus.http.access-log.enabled} & \val{true} & \chgmay & Whether each request is
+written to the access log (Section~\ref{sec:security-observability}). \\
 \opt{quarkus.hibernate-orm.statistics} & \val{true} & \chgmay & Useful, and not free. \\
 \end{settings}
 

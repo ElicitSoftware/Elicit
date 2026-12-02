@@ -17,17 +17,17 @@
 ## Main Success Scenario
 
 1. The operator meets a setting — in the compose file, in a module's own properties file, in a log line, or in another chapter of the manual — and turns to the configuration reference.
-2. The system states how the reference is arranged: the settings common to both applications first, then one section per application for that application's own settings, then the framework settings the images actually set, then a pointer to the framework's own configuration index for everything else.
-3. The operator reads the common section, which covers the brand directory and its local counterpart, the languages an application offers, and the health, metrics and tracing endpoints every module exposes.
-4. The operator turns to the section for the application in hand and finds the setting with its default value, a sentence on what it does, and its marking as one the site must set, may set, or should leave alone (FR-019).
+2. The system states how the reference is arranged: one section per application, each holding every setting that application reads in tables grouped by topic, then a pointer to the framework's own configuration index for everything else. The applications are deployed and configured separately, so a setting both read is listed under each.
+3. The operator finds the topic in hand among the application's tables: the application's own behavior, the service token, the database, identity and mail (Admin), HTTP and proxying, brand and translations, migrations, and health, metrics, traces and logs.
+4. The operator finds the setting in that table with its default value, a sentence on what it does, and its marking as one the site must set, may set, or should leave alone (FR-019).
 5. The system states that a default printed in the reference is the value the module ships with — the one in its properties file, or the one the code declares where no properties file sets it — and that the correspondence is checked when the manual is built.
-6. The operator, for a setting that is not Elicit's own, reads the framework section, which gives the datasource, migration, identity, HTTP, mail and telemetry settings the images set and the values they set them to.
-7. The operator, for a setting neither section lists, follows the reference's pointer to the framework's configuration index.
+6. The operator, for a setting that is not Elicit's own, finds it in the same tables: the datasource, migration, identity, HTTP, mail and telemetry settings the images set stand beside Elicit's own under their topic, with the values the images set them to.
+7. The operator, for a setting no table lists, follows the reference's pointer to the framework's configuration index.
 8. The operator applies the change through the configuration mechanism, choosing a source and writing the value there (UC-011).
 
 ## Alternative Flows
 
-### A1: The setting is in neither of the manual's sections
+### A1: The setting is in none of the manual's tables
 
 **Trigger:** The operator wants to change a framework setting the images leave at its own default (step 7)  
 **Flow:**
@@ -50,7 +50,7 @@
 **Trigger:** The setting is one that both applications read (step 4)  
 **Flow:**
 
-1. The manual states that a shared name may carry a different default in each application — the translations sub-directory each one reads is the plainest case — and that the per-application section gives the value for the application in hand.
+1. The manual lists a setting both applications read under each of them, with that application's default — the translations sub-directory each one reads is the plainest case — and states that it must be set in each deployment.
 2. The manual states that a setting listed only in one application's section is read only by that application, whatever a site may have set elsewhere.
 3. Use case continues at step 4.
 
@@ -91,9 +91,9 @@
 
 ## Business Rules
 
-### BR-001: Common settings once, application settings per application
+### BR-001: Every setting under the application that reads it
 
-A setting both applications read appears once, in the common section. A setting one application reads appears in that application's section. No setting appears twice with two descriptions.
+Each application's section lists every setting that application reads, grouped by topic. There is no common section: the applications are deployed separately, so a setting both read appears under each, with that application's default, and is set in each deployment. A setting one application reads appears only in that application's section.
 
 ### BR-002: Elicit settings in full, framework settings where set
 

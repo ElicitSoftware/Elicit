@@ -72,7 +72,7 @@
 \definecolor{elicitLedgerLight}{HTML}{F0EDE6}
 \definecolor{elicitSlate}{HTML}{4A5A6A}
 \definecolor{elicitCharcoal}{HTML}{1A2229}
-\definecolor{elicitAmber}{HTML}{D9A02C}
+\definecolor{elicitAmber}{HTML}{F5B800}
 \definecolor{elicitAmberText}{HTML}{8C6A1D}
 \definecolor{elicitBrick}{HTML}{BB251B}
 
@@ -254,10 +254,10 @@
 
 %% ---------------------------------------------------------------- headings
 %% A chapter opens a page: its number large in the accent, the title beneath, and a short
-%% rule. The number is drawn in a light weight so it reads as a landmark, not as a word.
+%% rule. The number is bold, like the title it stands over.
 \titleformat{\section}[display]
   {\normalfont\color{elicitInk}}
-  {\elicitLight\fontsize{44}{44}\selectfont\color{elicitVerdigris}\thesection}
+  {\bfseries\fontsize{44}{44}\selectfont\color{elicitVerdigris}\thesection}
   {4pt}
   {\LARGE\bfseries}
   [\vspace{6pt}{\color{elicitVerdigris}\rule{28mm}{2pt}}]
@@ -290,6 +290,8 @@
       at ([xshift = -18mm, yshift = -30mm]current page.north east)
       {\elicitdecor{\elicitLight\fontsize{200}{200}\selectfont\Roman{part}}};
   \end{tikzpicture}%
+  %% No paragraph indent on the divider: its lines start at the margin, like a chapter's.
+  \begingroup\setlength{\parindent}{0pt}%
   \vspace*{0.24\textheight}%
   {\normalsize\color{elicitVerdigris}\bfseries\addfontfeature{LetterSpace = 14}PART \Roman{part}\par}%
   \vspace{6pt}%
@@ -298,6 +300,7 @@
   {\color{elicitVerdigris}\rule{28mm}{2pt}\par}%
   \vspace{14pt}%
   {\large\color{elicitSlate}#2\par}%
+  \endgroup
   \vspace{22pt}%
   \startcontents[parts]%
   \printcontents[parts]{p}{1}[1]{}%
@@ -328,9 +331,10 @@
   {\color{elicitLedger}\titlerule*[0.6em]{.}\color{elicitSlate}\contentspage}
 
 \newcommand{\elicitContents}{%
-  {\color{elicitInk}\fontsize{26}{30}\selectfont\bfseries Contents\par}%
-  \vspace{6pt}%
-  {\color{elicitVerdigris}\rule{28mm}{2pt}\par}%
+  {\setlength{\parindent}{0pt}%
+   {\color{elicitInk}\fontsize{26}{30}\selectfont\bfseries Contents\par}%
+   \vspace{6pt}%
+   {\color{elicitVerdigris}\rule{28mm}{2pt}\par}}%
   \vspace{10pt}%
   \begingroup
   \ifdefined\hypersetup\hypersetup{linkcolor = elicitCharcoal}\fi
@@ -395,28 +399,34 @@
 }
 
 %% ---------------------------------------------------------------- call-outs
-%% A call-out is a tinted title strip carrying an icon and the title, over a body in Ledger;
-%% the rule down its left edge is the call-out's color. The icon, not the color alone, says
-%% which kind it is, so the three survive a grey-scale print.
+%% A call-out is a solid title strip in the call-out's color carrying an icon and the title,
+%% over a body in Ledger; the rule down its left edge is the same color. The title is white on
+%% Ink (about 11:1) and on Brick (6:1). Amber is too light to carry white text (1.8:1), so the
+%% caution's title is Charcoal on Amber (about 9:1), the way a road sign is black on yellow.
+%% All three meet WCAG AA for text (4.5:1). The icon, not the color alone, says which kind it
+%% is, so the three survive a grey-scale print.
 \newcommand{\elicit@iconnote}{%
-  \tikz[baseline = -0.32em]{\fill[elicitInk] (0, 0) circle (0.62em);
-    \node[text = white, font = \footnotesize\bfseries\sffamily, inner sep = 0pt] at (0, 0.02em) {i};}}
+  \tikz[baseline = -0.32em]{\fill[white] (0, 0) circle (0.62em);
+    \node[text = elicitInk, font = \footnotesize\bfseries\sffamily, inner sep = 0pt] at (0, 0.02em) {i};}}
+%% The caution icon is a road warning sign: a bright Amber triangle with a dark rim and a dark
+%% mark, so it stands out on the Amber title strip of its call-out.
 \newcommand{\elicit@iconcaution}{%
-  \tikz[baseline = -0.32em]{\fill[elicitAmberText, rounded corners = 0.12em]
-      (-0.7em, -0.55em) -- (0.7em, -0.55em) -- (0, 0.68em) -- cycle;
-    \node[text = white, font = \scriptsize\bfseries\sffamily, inner sep = 0pt] at (0, -0.12em) {!};}}
+  \tikz[baseline = -0.32em]{\fill[elicitAmber, draw = elicitCharcoal, line width = 0.09em, line join = round]
+      (-0.74em, -0.56em) -- (0.74em, -0.56em) -- (0, 0.72em) -- cycle;
+    \node[text = elicitCharcoal, font = \scriptsize\bfseries\sffamily, inner sep = 0pt] at (0, -0.14em) {!};}}
+%% The security icon is a stop sign: an octagon with a white rim, so it stands out on the
+%% solid Brick title strip of its call-out.
 \newcommand{\elicit@iconsecurity}{%
-  \tikz[baseline = -0.32em]{\fill[elicitBrick] (-0.56em, 0.6em) -- (0.56em, 0.6em) -- (0.56em, 0.05em)
-      .. controls (0.56em, -0.38em) and (0.2em, -0.6em) .. (0, -0.72em)
-      .. controls (-0.2em, -0.6em) and (-0.56em, -0.38em) .. (-0.56em, 0.05em) -- cycle;
-    \draw[white, line width = 0.13em, line cap = round, line join = round]
-      (-0.24em, -0.02em) -- (-0.05em, -0.22em) -- (0.27em, 0.22em);}}
+  \tikz[baseline = -0.32em]{\fill[elicitBrick, draw = white, line width = 0.1em, line join = round]
+      (22.5:0.7em) -- (67.5:0.7em) -- (112.5:0.7em) -- (157.5:0.7em)
+      -- (202.5:0.7em) -- (247.5:0.7em) -- (292.5:0.7em) -- (337.5:0.7em) -- cycle;
+    \node[text = white, font = \scriptsize\bfseries\sffamily, inner sep = 0pt] at (0, 0.01em) {!};}}
 
 \tcbset{
   elicit callout/.style 2 args = {
     enhanced, breakable,
     colback = elicitLedgerLight, colframe = #1,
-    colbacktitle = #1!10!elicitLedgerLight, coltitle = #1,
+    colbacktitle = #1, coltitle = white,
     boxrule = 0pt, leftrule = 3pt, titlerule = 0pt,
     arc = 0pt, outer arc = 0pt,
     left = 10pt, right = 10pt, top = 6pt, bottom = 8pt,
@@ -429,7 +439,8 @@
 \newtcolorbox{elicitnote}[1][Note]{%
   elicit callout = {elicitInk}{\elicit@iconnote}, code = {\def\elicit@callouttitle{#1}}}
 \newtcolorbox{elicitcaution}[1][Careful]{%
-  elicit callout = {elicitAmberText}{\elicit@iconcaution}, code = {\def\elicit@callouttitle{#1}}}
+  elicit callout = {elicitAmber}{\elicit@iconcaution}, code = {\def\elicit@callouttitle{#1}},
+  coltitle = elicitCharcoal}
 %% A security call-out: a documented development credential, an accepted risk, anything a
 %% site must decide about deliberately rather than inherit (FR-021).
 \newtcolorbox{elicitsecurity}[1][Before this reaches a real site]{%
@@ -479,8 +490,10 @@
 \newcommand{\elicit@pill}[3]{%
   \tcbox[on line, boxsep = 0pt, left = 4pt, right = 4pt, top = 1.5pt, bottom = 1.5pt,
     arc = 5pt, boxrule = 0.5pt, colback = #1, colframe = #2]{\footnotesize\bfseries\sffamily#3}}
-\newcommand{\chgset}{\elicit@pill{elicitBrick}{elicitBrick}{\textcolor{white}{set}}}
-\newcommand{\chgmay}{\elicit@pill{elicitInk}{elicitInk}{\textcolor{white}{may}}}
+%% set and may are a pale tint of their color with the word in the color itself, so a column
+%% of them does not outweigh the settings it sits beside.
+\newcommand{\chgset}{\elicit@pill{elicitBrick!12!white}{elicitBrick!55!white}{\textcolor{elicitBrick}{set}}}
+\newcommand{\chgmay}{\elicit@pill{elicitInk!10!white}{elicitInk!50!white}{\textcolor{elicitInk}{may}}}
 \newcommand{\chgkeep}{\elicit@pill{white}{elicitSlate!60}{\textcolor{elicitSlate}{keep}}}
 
 %% The look both tables share: an Ink heading row, rows banded in Ledger, no inner rules.

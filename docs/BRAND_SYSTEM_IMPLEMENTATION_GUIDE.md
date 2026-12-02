@@ -465,7 +465,7 @@ The file defines the palette as `--elicit-*` custom properties and then maps the
 | Charcoal | `--elicit-charcoal` | `#1A2229` | `--brand-text-primary`: heading and body text |
 | Slate | `--elicit-slate` | `#4A5A6A` | `--brand-text-secondary`: question and field-label text |
 | Brick | `--elicit-brick` | `#BB251B` | `--brand-error` |
-| Amber | `--elicit-amber` | `#D9A02C` | `--brand-warning`, as a fill |
+| Amber | `--elicit-amber` | `#F5B800` | `--brand-warning`, as a fill |
 | Amber, text | `--elicit-amber-text` | `#8C6A1D` | `--brand-warning-text`: the warning color where it is drawn as text |
 
 The file also defines `--elicit-ink-darker` (`#052238`), `--elicit-ink-darkest` (`#041A2B`) and
