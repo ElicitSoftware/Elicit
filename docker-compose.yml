@@ -278,6 +278,10 @@ services:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
+      # (survey.user_roles, assigned on Edit User, for a user the provider gave no Elicit role; a
+      # provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and Author together.
+      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
       # The Family History definition names its report and post-survey action addresses as
       # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
       ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
@@ -430,6 +434,11 @@ services:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      # Where Author's roles may come from: OIDC (the identity provider only) or DATABASE
+      # (author.user_roles, assigned under Access > Users, for a user the provider gave no Author
+      # role; a provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and
+      # Author together.
+      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
       TZ: America/Detroit
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.

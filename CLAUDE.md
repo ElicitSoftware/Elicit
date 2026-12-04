@@ -149,7 +149,9 @@ run once by hand (see its header). Inside that database Author migrates one sche
 `author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
 start as `elicit_owner`, which is why the `author` service carries `ELICIT_OWNER_DB_PASSWORD`;
 the `survey` schema beside it is still `author-survey`'s. `ELICIT_AUTHORIZATION=DATABASE` gives
-Author the role fallback Admin has (Author UC-056); every stack here leaves it at `OIDC`. For Author in
+Author the role fallback Admin has (Author UC-056). `docker-compose.yml` passes
+`${ELICIT_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
+together; the multi-site suites leave both at `OIDC`. For Author in
 dev mode on 8084, start what it calls: `docker compose up -d db keycloak author-survey`.
 Authoring needs none of the site applications.
 
