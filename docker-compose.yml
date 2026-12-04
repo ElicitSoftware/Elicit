@@ -285,6 +285,10 @@ services:
       # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
       ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # Who the forwarding headers and that header are believed from (NFR-026). The default repeats the
+      # image's own (loopback and every private range); an empty value would trust everyone.
+      # With the auth-proxy, set it to auth-proxy.
+      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The Family History definition names its report and post-survey action addresses as
       # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
       ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
@@ -445,6 +449,10 @@ services:
       # Behind a gatekeeper that signs people in and passes the username on (Author UC-058): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
       ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # Who the forwarding headers and that header are believed from (NFR-029). The default repeats the
+      # image's own (loopback and every private range); an empty value would trust everyone.
+      # With the auth-proxy, set it to auth-proxy.
+      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The first author administrator in DATABASE mode (Author UC-056), e.g. admin.
       ELICIT_AUTHOR_BOOTSTRAP_ADMIN: ${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:-}
       TZ: America/Detroit
@@ -604,12 +612,13 @@ services:
   #                    author:{PLAIN}author
   #   .env             ELICIT_AUTH_HEADER=X-Forwarded-User
   #                    ELICIT_AUTHORIZATION=DATABASE
+  #                    ELICIT_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
   #                    ELICIT_AUTHOR_BOOTSTRAP_ADMIN=admin
   #   docker compose --profile header-auth up -d
   #
   # Then open Admin at http://localhost:9081 and Author at http://localhost:9084; the roles come
-  # from each application's database. The applications' own ports stay open, and with the default
-  # ELICIT_TRUSTED_PROXIES (every private range) both warn that any machine there could name a user.
+  # from each application's database. The applications' own ports stay open; without
+  # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
   auth-proxy:
     profiles: ["header-auth"]
     image: nginx:1.27.3-alpine
