@@ -285,6 +285,10 @@ services:
       # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
       ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
+      # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
+      # browser signed out and shows a page with Sign in again.
+      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-026). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
@@ -449,6 +453,10 @@ services:
       # Behind a gatekeeper that signs people in and passes the username on (Author UC-058): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
       ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
+      # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
+      # browser signed out and shows a page with Sign in again.
+      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-029). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
@@ -617,7 +625,8 @@ services:
   #   docker compose --profile header-auth up -d
   #
   # Then open Admin at http://localhost:9081 and Author at http://localhost:9084; the roles come
-  # from each application's database. The applications' own ports stay open; without
+  # from each application's database. Logout shows a signed-out page with Sign in again; the
+  # browser keeps the basic-auth password until it is closed. The applications' own ports stay open; without
   # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
   auth-proxy:
     profiles: ["header-auth"]
