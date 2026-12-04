@@ -445,6 +445,9 @@ services:
       # to the `author` database; the schema there is created by author-survey.
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
       ELICIT_DB_PASSWORD: SURVEYPW
+      # The schema owner, for Author's own migrations: they create the `author` schema (its
+      # users and locally assigned roles) in this database and touch nothing in `survey`.
+      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak service),

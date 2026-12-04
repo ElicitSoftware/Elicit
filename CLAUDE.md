@@ -145,7 +145,11 @@ Author works in a database of its own, `author`, in the same cluster; `db` creat
 on first initialization only, from the `create-author-database` config at the foot of the
 compose file. That config is a copy of `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql`, which the
 multi-site suites mount; CI fails when the two differ. An existing database needs the script
-run once by hand (see its header). For Author in
+run once by hand (see its header). Inside that database Author migrates one schema of its own,
+`author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
+start as `elicit_owner`, which is why the `author` service carries `ELICIT_OWNER_DB_PASSWORD`;
+the `survey` schema beside it is still `author-survey`'s. `ELICIT_AUTHORIZATION=DATABASE` gives
+Author the role fallback Admin has (Author UC-056); every stack here leaves it at `OIDC`. For Author in
 dev mode on 8084, start what it calls: `docker compose up -d db keycloak author-survey`.
 Authoring needs none of the site applications.
 
