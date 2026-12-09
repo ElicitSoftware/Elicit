@@ -37,3 +37,6 @@ TEMP.sql
 /docs/manual/*.pdf
 /docs/manual/capture/node_modules/
 /docs/manual/images/FAILED.png
+
+# The auth-proxy test gatekeeper's passwords (docker-compose.yml, header-auth profile): plain text, never committed.
+users.htpasswd

@@ -278,6 +278,21 @@ services:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
+      # (survey.user_roles, assigned on Edit User, for a user the provider gave no Elicit role; a
+      # provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and Author together.
+      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
+      # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
+      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
+      # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
+      # browser signed out and shows a page with Sign in again.
+      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      # Who the forwarding headers and that header are believed from (NFR-026). The default repeats the
+      # image's own (loopback and every private range); an empty value would trust everyone.
+      # With the auth-proxy, set it to auth-proxy.
+      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The Family History definition names its report and post-survey action addresses as
       # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
       ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
@@ -430,6 +445,24 @@ services:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      # Where Author's roles may come from: OIDC (the identity provider only) or DATABASE
+      # (author.user_roles, assigned under Access > Users, for a user the provider gave no Author
+      # role; a provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and
+      # Author together.
+      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      # Behind a gatekeeper that signs people in and passes the username on (Author UC-058): the
+      # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
+      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
+      # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
+      # browser signed out and shows a page with Sign in again.
+      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      # Who the forwarding headers and that header are believed from (NFR-029). The default repeats the
+      # image's own (loopback and every private range); an empty value would trust everyone.
+      # With the auth-proxy, set it to auth-proxy.
+      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      # The first author administrator in DATABASE mode (Author UC-056), e.g. admin.
+      ELICIT_AUTHOR_BOOTSTRAP_ADMIN: ${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:-}
       TZ: America/Detroit
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.
@@ -445,6 +478,9 @@ services:
       # to the `author` database; the schema there is created by author-survey.
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
       ELICIT_DB_PASSWORD: SURVEYPW
+      # The schema owner, for Author's own migrations: they create the `author` schema (its
+      # users and locally assigned roles) in this database and touch nothing in `survey`.
+      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak service),
@@ -574,12 +610,95 @@ services:
       TZ: "America/Detroit"
       COLLECTOR_OTLP_ENABLED: "true"
 
+  # A test gatekeeper (Admin UC-033, Author UC-058), for development only. It stands in for what a
+  # real site puts in front of its applications -- an identity-aware proxy, htaccess, LDAP, an OIDC
+  # proxy: it signs people in with basic authentication from users.htpasswd beside this file (git
+  # ignores it) and passes the username on in X-Forwarded-User, replacing any copy the browser
+  # sends. It starts only with the header-auth profile:
+  #
+  #   users.htpasswd   admin:{PLAIN}admin           one line per person, no roles
+  #                    author:{PLAIN}author
+  #   .env             ELICIT_AUTH_HEADER=X-Forwarded-User
+  #                    ELICIT_AUTHORIZATION=DATABASE
+  #                    ELICIT_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
+  #                    ELICIT_AUTHOR_BOOTSTRAP_ADMIN=admin
+  #   docker compose --profile header-auth up -d
+  #
+  # Then open Admin at http://localhost:9081 and Author at http://localhost:9084; the roles come
+  # from each application's database. Logout shows a signed-out page with Sign in again; the
+  # browser keeps the basic-auth password until it is closed. The applications' own ports stay open; without
+  # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
+  auth-proxy:
+    profiles: ["header-auth"]
+    image: nginx:1.27.3-alpine
+    depends_on:
+      admin:
+        condition: service_healthy
+      author:
+        condition: service_healthy
+    ports:
+      - 9081:9081
+      - 9084:9084
+    configs:
+      - source: auth-proxy-nginx
+        target: /etc/nginx/conf.d/default.conf
+    volumes:
+      - type: bind
+        source: ./users.htpasswd
+        target: /etc/nginx/users.htpasswd
+        read_only: true
+        bind:
+          create_host_path: false
+
 volumes:
   pgdata:
   mailpit-data:
   sftp-data:
 
 configs:
+  # The auth-proxy test gatekeeper's nginx configuration (header-auth profile only). Every
+  # forwarded request carries the signed-in name in X-Forwarded-User, set here and never taken
+  # from the browser, and no Authorization header.
+  auth-proxy-nginx:
+    content: |
+      map $$http_upgrade $$connection_upgrade {
+          default upgrade;
+          ''      close;
+      }
+      server {
+          listen 9081;
+          auth_basic "Elicit test gatekeeper";
+          auth_basic_user_file /etc/nginx/users.htpasswd;
+          location / {
+              proxy_pass http://admin:8080;
+              proxy_http_version 1.1;
+              proxy_set_header Host $$http_host;
+              proxy_set_header X-Forwarded-User $$remote_user;
+              proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $$scheme;
+              proxy_set_header X-Forwarded-Host $$http_host;
+              proxy_set_header Authorization "";
+              proxy_set_header Upgrade $$http_upgrade;
+              proxy_set_header Connection $$connection_upgrade;
+          }
+      }
+      server {
+          listen 9084;
+          auth_basic "Elicit test gatekeeper";
+          auth_basic_user_file /etc/nginx/users.htpasswd;
+          location / {
+              proxy_pass http://author:8080;
+              proxy_http_version 1.1;
+              proxy_set_header Host $$http_host;
+              proxy_set_header X-Forwarded-User $$remote_user;
+              proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $$scheme;
+              proxy_set_header X-Forwarded-Host $$http_host;
+              proxy_set_header Authorization "";
+              proxy_set_header Upgrade $$http_upgrade;
+              proxy_set_header Connection $$connection_upgrade;
+          }
+      }
   # A copy of db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql, inline so this file needs nothing beside it.
   # Keep the two identical. When elicit_db carries the script itself, remove this copy in the
   # same release: the image would run both, and the second CREATE DATABASE stops the

@@ -150,7 +150,22 @@ Author works in a database of its own, `author`, in the same cluster; `db` creat
 on first initialization only, from the `create-author-database` config at the foot of the
 compose file. That config is a copy of `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql`, which the
 multi-site suites mount; CI fails when the two differ. An existing database needs the script
-run once by hand (see its header). For Author in
+run once by hand (see its header). Inside that database Author migrates one schema of its own,
+`author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
+start as `elicit_owner`, which is why the `author` service carries `ELICIT_OWNER_DB_PASSWORD`;
+the `survey` schema beside it is still `author-survey`'s. `ELICIT_AUTHORIZATION=DATABASE` gives
+Author the role fallback Admin has (Author UC-056). `docker-compose.yml` passes
+`${ELICIT_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
+together; the multi-site suites leave both at `OIDC`.
+
+`ELICIT_AUTH_HEADER` (Admin UC-033, Author UC-058) replaces Keycloak with a gatekeeper of the site's
+own (an identity-aware proxy, htaccess, LDAP, an OIDC proxy) that signs people in and passes the
+username on in a header, believed only from `ELICIT_TRUSTED_PROXIES`; roles then come from each
+application's database. The compose file carries a **development-only** gatekeeper for it, the
+`auth-proxy` nginx service behind the `header-auth` profile (Admin on 9081, Author on 9084), which
+reads basic-auth passwords from a `users.htpasswd` beside the file (`admin:{PLAIN}admin`; git
+ignores it). It is the one bind mount in the file, and only that profile uses it, so a plain
+`docker compose up -d` still needs nothing beside the file. For Author in
 dev mode on 8084, start what it calls: `docker compose up -d db keycloak author-survey`.
 Authoring needs none of the site applications.
 
