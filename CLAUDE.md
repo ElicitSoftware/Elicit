@@ -11,6 +11,11 @@ public-facing description of each module.
 
 ## Repo Topology — The Modules Are Not Submodules
 
+This repository is `ElicitSoftware/ElicitSurvey` (renamed from `ElicitSoftware/Elicit` on
+2026-12-09, #237; GitHub redirects the old name only until a repository called `Elicit` is
+created in the organization, so never write the old name). A fresh clone lands in
+`ElicitSurvey/`; an older checkout may still sit in a folder named `Elicit/`, which works the same.
+
 There is **no `.gitmodules`**. Each module is an independent clone of its own
 GitHub repo, dropped into this directory and excluded from this repo via
 `.gitignore`. `git status` here will never show module changes.

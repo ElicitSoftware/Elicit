@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/orgs/ElicitSoftware/repositories
     about: Survey, Admin, FHHS, Pedigree and Author each take their own issues. Open the issue there; this repository is for the platform as a whole and for changes that span modules.
   - name: Report a security vulnerability
-    url: https://github.com/ElicitSoftware/Elicit/security/advisories/new
+    url: https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new
     about: Privately, to the maintainers. Please do not open a public issue for a vulnerability; see SECURITY.md.

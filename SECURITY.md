@@ -6,14 +6,14 @@ found a way to read, change or disrupt what a site holds, please tell us private
 ## Reporting a vulnerability
 
 Report it through GitHub's private vulnerability reporting:
-<https://github.com/ElicitSoftware/Elicit/security/advisories/new> (the **Report a vulnerability**
+<https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new> (the **Report a vulnerability**
 button under this repository's **Security** tab). The report is visible only to you and the
 maintainers.
 
 **Please do not open a public issue, pull request or discussion for a vulnerability.**
 
 If you are not sure which Elicit repository the problem belongs to, report it in
-[ElicitSoftware/Elicit](https://github.com/ElicitSoftware/Elicit/security/advisories/new), the
+[ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new), the
 platform's umbrella repository, and we will route it.
 
 It helps to include:
