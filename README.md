@@ -19,7 +19,7 @@
 <br />
 <div align="center">
   <a href="https://innovationpartnerships.umich.edu/">
-    <img src="https://github.com/ElicitSoftware/Elicit/blob/main/images/stacked.png" alt="Logo" width="15%" >
+    <img src="https://github.com/ElicitSoftware/ElicitSurvey/blob/main/images/stacked.png" alt="Logo" width="15%" >
   </a>
 <h3 align="center">Elicit Software</h3>
   <p>Copyright © 2025-2026 Elicit Software LLC</p>
@@ -167,7 +167,7 @@ real site is installed against its own database, identity provider and network, 
 installation manual describes (see [Going further](#going-further)).
 
 If you prefer the command line, `curl -fLO
-https://raw.githubusercontent.com/ElicitSoftware/Elicit/main/docker-compose.yml` downloads the
+https://raw.githubusercontent.com/ElicitSoftware/ElicitSurvey/main/docker-compose.yml` downloads the
 same file.
 
 <!-- USAGE EXAMPLES -->
@@ -204,7 +204,7 @@ Open either link and press **Download raw file**, as you did for the compose fil
 <!-- GOING FURTHER -->
 ## Going Further
 - **Installing a real site:** the installation manual is published as a PDF with each release on
-  the [releases page](https://github.com/ElicitSoftware/Elicit/releases). It covers
+  the [releases page](https://github.com/ElicitSoftware/ElicitSurvey/releases). It covers
   installing Survey and Admin with and without Docker Compose, identity, branding, translations,
   custom reports, securing the site, and every configuration setting. Author has an installation
   manual of its own.
@@ -225,7 +225,7 @@ Open either link and press **Download raw file**, as you did for the compose fil
     - [ ] Nested Feature
  -->
 
-See the [open issues](https://github.com/ElicitSoftware/Elicit/issues) for a full list of proposed features (and known issues).
+See the [open issues](https://github.com/ElicitSoftware/ElicitSurvey/issues) for a full list of proposed features (and known issues).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -247,8 +247,8 @@ Don't forget to give the project a star! Thanks again!
 
 <!-- ### Top contributors:
 
-<a href="https://github.com/ElicitSoftware/Elicit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ElicitSoftware/Elicit" alt="contrib.rocks image" />
+<a href="https://github.com/ElicitSoftware/ElicitSurvey/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ElicitSoftware/ElicitSurvey" alt="contrib.rocks image" />
 </a> -->
 
 <!-- LICENSE -->
@@ -267,7 +267,7 @@ Distributed under the PolyForm Noncommercial License 1.0.0. See [`LICENSE.MD`](L
 
 Matthew Demerath – m.demerath@elicitsoftware.com
 
-Project Link: [https://github.com/ElicitSoftware/Elicit](https://github.com/ElicitSoftware/Elicit)
+Project Link: [https://github.com/ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey)
 
 To report a security vulnerability, privately, see [SECURITY.md](SECURITY.md).
 
@@ -277,22 +277,22 @@ To report a security vulnerability, privately, see [SECURITY.md](SECURITY.md).
 ## Acknowledgments
 
 <br/>
-<a href="https://info.mightstudy.org"><img src="https://github.com/ElicitSoftware/Elicit/blob/main/images/MiGHT-shortlogo.png" height="50"></a><br/>
+<a href="https://info.mightstudy.org"><img src="https://github.com/ElicitSoftware/ElicitSurvey/blob/main/images/MiGHT-shortlogo.png" height="50"></a><br/>
 <br/>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/ElicitSoftware/Elicit.svg?style=for-the-badge
-[contributors-url]: https://github.com/ElicitSoftware/Elicit/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/ElicitSoftware/Elicit.svg?style=for-the-badge
-[forks-url]: https://github.com/ElicitSoftware/Elicit/network/members
-[stars-shield]: https://img.shields.io/github/stars/ElicitSoftware/Elicit.svg?style=for-the-badge
-[stars-url]: https://github.com/ElicitSoftware/Elicit/stargazers
-[issues-shield]: https://img.shields.io/github/issues/ElicitSoftware/Elicit.svg?style=for-the-badge
-[issues-url]: https://github.com/ElicitSoftware/Elicit/issues
-[license-shield]: https://img.shields.io/github/license/ElicitSoftware/Elicit.svg?style=for-the-badge
+[contributors-shield]: https://img.shields.io/github/contributors/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[contributors-url]: https://github.com/ElicitSoftware/ElicitSurvey/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[forks-url]: https://github.com/ElicitSoftware/ElicitSurvey/network/members
+[stars-shield]: https://img.shields.io/github/stars/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[stars-url]: https://github.com/ElicitSoftware/ElicitSurvey/stargazers
+[issues-shield]: https://img.shields.io/github/issues/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[issues-url]: https://github.com/ElicitSoftware/ElicitSurvey/issues
+[license-shield]: https://img.shields.io/github/license/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
 [license-url]: LICENSE.MD
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://linkedin.com/in/linkedin_username

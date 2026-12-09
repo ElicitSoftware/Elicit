@@ -18,12 +18,12 @@ import os
 import sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
-ALL = ["Elicit", "Survey", "Admin", "FHHS", "Pedigree", "Author"]
-NAMES = {"Elicit": "Elicit (umbrella)", "Survey": "Survey", "Admin": "Admin", "FHHS": "FHHS",
+ALL = ["ElicitSurvey", "Survey", "Admin", "FHHS", "Pedigree", "Author"]
+NAMES = {"ElicitSurvey": "Elicit (umbrella)", "Survey": "Survey", "Admin": "Admin", "FHHS": "FHHS",
          "Pedigree": "Pedigree", "Author": "Author"}
 
 REPOS = {
-    "Elicit": dict(
+    "ElicitSurvey": dict(
         base="main", aiup=True, entity_model=False,
         aiup_extra=["`docs/manual/` updated when installation, configuration, branding or verification "
                     "changed, and `docs/manual/check-properties.sh` still passes"],
@@ -124,7 +124,7 @@ def pr_template(repo):
     lines += ["## Checks", ""]
     lines += ["- [ ] " + x for x in r["checks"]]
     lines += [
-        "- [ ] Cross-module change: the tracking issue in `ElicitSoftware/Elicit` and the sibling PRs are linked above",
+        "- [ ] Cross-module change: the tracking issue in `ElicitSoftware/ElicitSurvey` and the sibling PRs are linked above",
         "- [ ] No AI co-author trailer in any commit message",
         "",
     ]
@@ -174,7 +174,7 @@ def bug_form(repo):
       description: Image tag, release, or `git rev-parse --short HEAD`.
     validations:
       required: true""")
-    if repo in ("Survey", "Admin", "FHHS", "Elicit"):
+    if repo in ("Survey", "Admin", "FHHS", "ElicitSurvey"):
         body.append("""  - type: dropdown
     id: database
     attributes:
@@ -240,7 +240,7 @@ def feature_form(repo):
     id: other-repos
     attributes:
       label: Other repositories affected
-      description: Tick any other module this touches. More than one repository means a tracking issue in ElicitSoftware/Elicit with one PR per repository.
+      description: Tick any other module this touches. More than one repository means a tracking issue in ElicitSoftware/ElicitSurvey with one PR per repository.
       options:
 {opts}""")
     body.append("""  - type: textarea
@@ -265,13 +265,13 @@ body:
 
 
 def config(repo):
-    if repo == "Elicit":
+    if repo == "ElicitSurvey":
         link = """  - name: A bug or change in one module
     url: https://github.com/orgs/ElicitSoftware/repositories
     about: Survey, Admin, FHHS, Pedigree and Author each take their own issues. Open the issue there; this repository is for the platform as a whole and for changes that span modules."""
     else:
         link = """  - name: A change that spans more than one module
-    url: https://github.com/ElicitSoftware/Elicit/issues/new/choose
+    url: https://github.com/ElicitSoftware/ElicitSurvey/issues/new/choose
     about: Open the tracking issue in the umbrella repository, then one issue here for this module's part."""
     return f"""blank_issues_enabled: false
 contact_links:
@@ -298,7 +298,7 @@ maintainers.
 **Please do not open a public issue, pull request or discussion for a vulnerability.**
 
 If you are not sure which Elicit repository the problem belongs to, report it in
-[ElicitSoftware/Elicit](https://github.com/ElicitSoftware/Elicit/security/advisories/new), the
+[ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new), the
 platform's umbrella repository, and we will route it.
 
 It helps to include:
@@ -335,7 +335,7 @@ in scope, whichever stack you found it on.
 
 
 for repo in ALL:
-    top = os.path.join(ROOT, "" if repo == "Elicit" and len(sys.argv) == 1 else repo)
+    top = os.path.join(ROOT, "" if repo == "ElicitSurvey" and len(sys.argv) == 1 else repo)
     gh = os.path.join(top, ".github")
     it = os.path.join(gh, "ISSUE_TEMPLATE")
     os.makedirs(it, exist_ok=True)
