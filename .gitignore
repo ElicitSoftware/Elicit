@@ -40,3 +40,6 @@ TEMP.sql
 
 # The auth-proxy test gatekeeper's passwords (docker-compose.yml, header-auth profile): plain text, never committed.
 users.htpasswd
+
+# Firebase Hosting's local deploy cache (website/).
+.firebase/
