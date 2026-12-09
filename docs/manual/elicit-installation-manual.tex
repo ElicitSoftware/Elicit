@@ -3222,6 +3222,17 @@ invitation links and query strings, so it holds no access codes
 \opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
 \val{survey.user_roles} and shows the role-assignment section of the user editor. It does not
 disable OIDC. Environment: \opt{ELICIT_AUTHORIZATION}. \\
+\opt{elicit.auth.header} & --- & \chgmay & For a console behind a gatekeeper of the site's own (an
+identity-aware proxy, htaccess, LDAP, an OIDC proxy): the header it sets to the signed-in
+username, such as \val{X-Forwarded-User}. Set, OIDC is not used, the header is believed only from
+\opt{ELICIT_TRUSTED_PROXIES}, which must then name the gatekeeper alone, and roles come from
+\val{survey.user_roles} with \opt{ELICIT_AUTHORIZATION} at \val{DATABASE}. Import clients cannot
+authenticate while it is set. Environment: \opt{ELICIT_AUTH_HEADER}. \\
+\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address
+(\val{/oauth2/sign_out} for oauth2-proxy), which \ui{Logout} sends the browser to. Unset, \ui{Logout}
+marks the browser signed out and the console ignores the header there until the person chooses
+\ui{Sign in again}; a basic-authentication gatekeeper's own sign-in is not ended either way.
+Environment: \opt{ELICIT_AUTH_LOGOUT_URL}. \\
 \opt{elicit.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
 CSV and PDF, a count from 1 to one below this value is shown as ``< \textit{k}'' (\textit{k} being this value) and the rates built on it
 are withheld, so that a narrow filter cannot single out a respondent. \val{1} turns suppression
